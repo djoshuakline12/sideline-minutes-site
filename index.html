@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sideline Minutes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#166534">
+<style>
+:root{
+  --bg:#eef2ec; --surface:#ffffff; --surface2:#f3f6f2; --ink:#14201a; --muted:#5b6b62; --line:#d5ddd7;
+  --accent:#15803d; --accent-ink:#ffffff; --warn:#d97706; --danger:#b91c1c; --sel:#facc15;
+  --gold:#f2b01e; --gold-ink:#3b2a00; --teal:#0e7490; --teal-ink:#ffffff;
+  --grass1:#2f8f46; --grass2:#2a8240; --chalk:rgba(255,255,255,.8);
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 3px 10px rgba(0,0,0,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c120f; --surface:#141c18; --surface2:#1b2520; --ink:#e7eee9; --muted:#93a39a; --line:#2a3630;
+    --accent:#22c55e; --accent-ink:#052e14; --warn:#f59e0b; --danger:#ef4444;
+    --grass1:#23703a; --grass2:#1f6534; --chalk:rgba(255,255,255,.7);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 3px 10px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c120f; --surface:#141c18; --surface2:#1b2520; --ink:#e7eee9; --muted:#93a39a; --line:#2a3630;
+  --accent:#22c55e; --accent-ink:#052e14; --warn:#f59e0b; --danger:#ef4444;
+  --grass1:#23703a; --grass2:#1f6534; --chalk:rgba(255,255,255,.7);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 3px 10px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* Header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--surface)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding-block:8px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.toprow{display:flex;align-items:center;gap:8px;max-width:1200px;margin:0 auto}
+.clockbox{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+#team{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+#clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#halfLbl{font-size:12px;font-weight:800;color:var(--muted);margin-right:6px;vertical-align:middle;letter-spacing:.04em}
+#clock.over #clockTime{color:var(--warn)}
+#clock.running #clockTime::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:8px 12px;font-weight:650;min-height:42px;white-space:nowrap}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.pause{background:var(--warn);color:#fff;border-color:transparent}
+.btn.danger{color:var(--danger)}
+.btn.icon{width:42px;padding:0;display:grid;place-items:center}
+.btn.icon.sm2{width:38px;min-height:36px;align-self:center;margin-left:4px}
+.clockbox{flex:none}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+nav.tabs{display:flex;gap:4px;max-width:1200px;margin:6px auto 0}
+nav.tabs button{background:none;border:0;padding:9px 12px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+
+main{max-width:1200px;margin:0 auto;padding-block:12px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section[hidden]{display:none!important}
+h2{font-size:15px;margin:0;font-weight:800}
+.muted{color:var(--muted)}
+
+/* Field tab */
+#tab-field{display:grid;gap:14px}
+@media (min-width:960px){#tab-field{grid-template-columns:minmax(380px,500px) 1fr;align-items:start}}
+.bar-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;min-height:38px;font-weight:600}
+.pitch{position:relative;width:100%;max-width:100%;aspect-ratio:300/380;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--grass1) 0 10%,var(--grass2) 10% 20%);box-shadow:var(--shadow);user-select:none;-webkit-user-select:none}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+.pitch svg *{fill:none;stroke:var(--chalk);stroke-width:2}
+.pitch svg .dot{fill:var(--chalk);stroke:none}
+.atk{position:absolute;top:6px;right:10px;font-size:10px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+
+.tok{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;width:88px;touch-action:manipulation;transition:left .25s,top .25s}
+.tok.tight{width:68px}
+.pill{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:999px;background:var(--heat,#64748b);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);min-width:46px;text-align:center;line-height:1.35}
+.pill.dk{color:#151515}
+.pill.ghost{background:rgba(0,0,0,.28);box-shadow:none;font-size:11px;letter-spacing:.06em}
+.av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:var(--avbg,#475569);border:3px solid var(--heat,#fff);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.35);flex:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);padding:1px 7px;border-radius:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tok.empty .av{background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.75);box-shadow:none;font-size:24px;font-weight:400}
+.tok.sel .av,.bc.sel .av{outline:4px solid var(--sel);outline-offset:2px}
+.tok.sel{z-index:2}
+.tok.hot .av{animation:pulse 1.3s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.85)}60%{box-shadow:0 0 0 10px rgba(220,38,38,0)}}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend .grad{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(130 72% 40%),hsl(65 72% 40%),hsl(0 72% 40%),hsl(0 70% 18%))}
+
+.suggest{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);margin-top:10px}
+.suggest .s-body{flex:1;min-width:0;font-size:13px}
+.suggest .s-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.suggest .pill{display:inline-block;font-size:12px;padding:1px 6px;min-width:0}
+.arrow-out{color:var(--danger);font-weight:800}
+.arrow-in{color:var(--accent);font-weight:800}
+.arrow-move{color:var(--teal);font-weight:800}
+.pairln{font-size:12px;color:var(--muted);font-style:italic}
+.bc.pick{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.picktag{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.hint .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.doAll{width:100%;min-height:48px;font-size:16px}
+.moveln b{font-weight:800}
+#halfLen{font-size:13px;font-weight:700;color:var(--muted);margin-left:2px}
+.simb{border:0;background:var(--danger);color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 8px;margin-top:2px;align-self:flex-start}
+.suggest{flex-direction:column;align-items:stretch;gap:8px}
+.minline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.srow{display:flex;align-items:center;gap:10px;font-size:13px}
+.when{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.whent{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.srow.due .whent{color:var(--danger)}
+.srow.due{background:color-mix(in srgb,var(--danger) 8%,transparent);border-radius:8px;margin:0 -6px;padding:6px}
+.nextchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--muted)}
+.nextchip.now{background:var(--danger);border-color:transparent;color:#fff;animation:pulse 1.3s infinite}
+.srow + .srow{border-top:1px dashed var(--line);padding-top:8px}
+.slab{flex:none;width:44px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:4px 0;background:var(--surface2);border:1px solid var(--line)}
+.risk{color:var(--danger);font-weight:700}
+.needc{color:var(--warn);font-weight:700}
+.okc{color:var(--accent);font-weight:700}
+.needtag{font-size:11px;font-weight:700}
+.tbar .minmk{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--warn)}
+
+.bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.bc{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:left;box-shadow:var(--shadow);min-width:0;touch-action:manipulation}
+.bc .av{width:44px;height:44px;border-width:2px;border-color:var(--line);font-size:15px;box-shadow:none}
+.bc .info{min-width:0;display:flex;flex-direction:column;gap:1px}
+.bc .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc .meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bc .meta b{color:var(--ink)}
+.bc.sel{border-color:var(--sel)}
+.empty-note{padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted)}
+
+/* hint bar */
+.hint{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;width:min(560px,calc(100% - 24px));background:#1c1917;color:#fff;border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:14px}
+.hint[hidden]{display:none}
+.hint .h-text{flex:1;min-width:0}
+.hint .h-text b{color:var(--sel)}
+.hint .btn{background:#2f2a27;border-color:#45403c;color:#fff;min-height:36px}
+
+/* Totals */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.card .k{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.trow{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.trow .av{width:40px;height:40px;border-width:2px;border-color:var(--line);font-size:14px;box-shadow:none}
+.trow .nm2{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .st{font-size:12px;color:var(--muted)}
+.trow .st .on{color:var(--accent);font-weight:700}
+.tbar{position:relative;height:8px;background:var(--surface2);border-radius:4px;margin-top:5px;border:1px solid var(--line)}
+.tbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:4px}
+.tbar .avg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.trow .right{text-align:right}
+.trow .big{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.trow .diff{font-size:12px;font-variant-numeric:tabular-nums}
+.diff.pos{color:var(--warn)} .diff.neg{color:var(--danger)} .diff.zero{color:var(--muted)}
+.log{margin-top:16px}
+.logrow{display:flex;gap:10px;padding:8px 12px;border-top:1px solid var(--line);font-size:14px}
+.logrow:first-child{border-top:0}
+.logrow .t{font-variant-numeric:tabular-nums;color:var(--muted);min-width:70px}
+.sec-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+
+/* Roster */
+.addform{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.addform input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;min-height:42px}
+.addform input[name=num]{width:70px}
+.addform input[name=name]{flex:1;min-width:140px}
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow .rav{background:none;border:0;padding:0;flex:none}
+.rrow .rmid{flex:1;min-width:0;display:grid;gap:5px}
+.rrow .rname{background:none;border:0;padding:0;text-align:left;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;letter-spacing:.04em;min-height:28px}
+.chip.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.ptags{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.ptags.fits{color:var(--accent)}
+.bc.nofit{opacity:.5}
+.tok.fit .av{outline:3px dashed var(--sel);outline-offset:3px}
+.nm.oop{background:rgba(180,83,9,.9)}
+.nm.oop.hard{background:var(--danger)}
+.cb{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--gold);color:var(--gold-ink);font-size:10px;font-weight:900;line-height:1;vertical-align:1px}
+.tok .tokc{position:absolute;top:21px;left:calc(50% - 31px);z-index:1;width:19px;height:19px;border:2px solid #fff;font-size:11px}
+.chip.cchip{margin-left:6px;border-color:var(--gold)}
+.chip.cchip.on{background:var(--gold);color:var(--gold-ink)}
+.cb.bb{background:var(--teal);color:var(--teal-ink)}
+.chip.bchip{margin-left:2px;border-color:var(--teal)}
+.chip.bchip.on{background:var(--teal);color:var(--teal-ink)}
+.oop-note{color:var(--warn);font-weight:700}
+.rrow .av{width:42px;height:42px;border-width:2px;border-color:var(--line);font-size:14px;box-shadow:none}
+.rrow.absent .rav,.rrow.absent .rname{opacity:.45}
+.sw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:600;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* Dialogs */
+dialog{border:0;border-radius:16px;padding:0;background:var(--surface);color:var(--ink);width:min(420px,calc(100% - 24px));box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:18px;display:grid;gap:12px}
+.dlg h3{margin:0;font-size:18px}
+.field{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.field input[type=text],.field input[type=number]{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:9px 10px;font-size:16px;color:var(--ink);font-weight:500}
+.photo-edit{display:flex;align-items:center;gap:14px}
+.photo-edit .av{width:84px;height:84px;font-size:28px;border-color:var(--line)}
+.dlg-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+.askin{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:9px 10px;font-size:16px;color:var(--ink)}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1}
+
+@media (max-width:420px){
+  #clock{font-size:26px}
+  .toprow .btn{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div class="clockbox">
+      <span id="team"></span>
+      <span id="clock"><span id="halfLbl">1ST</span><span id="clockTime">0:00</span><span id="halfLen"></span></span>
+      <button id="simBadge" class="simb" hidden title="Tap to go back to real time"></button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="playBtn">▶ Kick off</button>
+    <button class="btn" id="halfBtn" hidden>End half</button>
+  </div>
+  <nav class="tabs">
+    <button data-tab="field" class="on">Field</button>
+    <button data-tab="totals">Totals</button>
+    <button data-tab="roster">Roster</button>
+    <span class="spacer"></span>
+    <button class="btn icon sm2" id="undoBtn" aria-label="Undo last change" title="Undo">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <button class="btn icon sm2" id="settingsBtn" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-field">
+    <div>
+      <div class="bar-row">
+        <h2>Formation</h2>
+        <select id="formSel" aria-label="Formation"></select>
+        <span class="spacer"></span>
+        <button class="btn sm" id="autoLineBtn" hidden>Set lineup by position</button>
+        <button class="nextchip num" id="nextChip" data-k="next" hidden></button>
+        <span class="muted num" id="onCount"></span>
+      </div>
+      <div class="pitch" id="pitch">
+        <svg viewBox="0 0 300 380" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="8" y="8" width="284" height="364" rx="2"/>
+          <line x1="8" y1="190" x2="292" y2="190"/>
+          <circle cx="150" cy="190" r="38"/>
+          <circle class="dot" cx="150" cy="190" r="3"/>
+          <rect x="70" y="8" width="160" height="62"/>
+          <rect x="112" y="8" width="76" height="24"/>
+          <rect x="70" y="310" width="160" height="62"/>
+          <rect x="112" y="348" width="76" height="24"/>
+          <path d="M120 310 A34 34 0 0 1 180 310"/>
+          <path d="M120 70 A34 34 0 0 0 180 70"/>
+        </svg>
+        <span class="atk">ATTACK ↑</span>
+        <div id="tokens"></div>
+      </div>
+      <div class="legend"><span>Just on</span><span class="grad"></span><span id="legendMax">Shift up</span></div>
+      <div id="suggest"></div>
+    </div>
+    <div>
+      <div class="bar-row">
+        <h2 id="benchTitle">Bench</h2>
+        <span class="spacer"></span>
+        <select id="benchSort" aria-label="Sort bench">
+          <option value="need">Needs minutes most</option>
+          <option value="played">Fewest minutes played</option>
+          <option value="playedDesc">Most minutes played</option>
+          <option value="bench">Longest on bench</option>
+          <option value="benchAsc">Shortest on bench</option>
+          <option value="name">Name</option>
+          <option value="num">Jersey #</option>
+        </select>
+      </div>
+      <div id="bench" class="bench"></div>
+    </div>
+  </section>
+
+  <section id="tab-totals" hidden>
+    <div class="cards" id="cards"></div>
+    <div class="sec-head"><h2>Minutes played</h2><span class="spacer"></span><button class="btn sm" id="copyBtn">Copy summary</button></div>
+    <div class="list" id="totals"></div>
+    <p class="muted" style="font-size:12px;margin:6px 2px 0">Bar = share of the full game played. The dark line marks the team average; the dashed amber line marks the minimum. The number under each time compares to the average.</p>
+    <div class="log">
+      <div class="sec-head"><h2>Sub log</h2></div>
+      <div class="list" id="log"></div>
+    </div>
+  </section>
+
+  <section id="tab-roster" hidden>
+    <form class="addform" id="addForm" autocomplete="off">
+      <input name="num" placeholder="#" inputmode="numeric" maxlength="3" aria-label="Jersey number">
+      <input name="name" placeholder="Player name" aria-label="Player name" required>
+      <button class="btn primary" type="submit">Add player</button>
+    </form>
+    <div class="list" id="roster"></div>
+    <p class="muted" style="font-size:13px">Tap a player to edit their name, number or photo. Tap the positions each player can play; sub suggestions use them. Tap <b>C</b> for core players and <b>B</b> for beginners. Suggestions keep at least one C on the field, aim for two, and only put a B on when two C's will be on with them. No positions picked means they can play DEF or FWD, but not goal or the MID spot. Only players with <b>MID</b> ticked are ever suggested for the MID spot. Each player's starting position counts as their home spot, and suggestions try to keep them there. Uncheck <b>Here</b> for anyone missing today.</p>
+  </section>
+</main>
+
+<div class="hint" id="hint" hidden></div>
+<div class="toast" id="toast"></div>
+
+<dialog id="playerDlg">
+  <form class="dlg" method="dialog" id="playerForm">
+    <h3 id="pdTitle">Player</h3>
+    <div class="photo-edit">
+      <span id="pdAv"></span>
+      <div style="display:grid;gap:6px">
+        <label class="btn sm" style="display:inline-grid;place-items:center">Choose photo
+          <input type="file" accept="image/*" id="pdFile" hidden>
+        </label>
+        <button type="button" class="btn sm" id="pdRmPhoto">Remove photo</button>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:90px 1fr">
+      <label class="field">Number<input type="text" id="pdNum" inputmode="numeric" maxlength="3"></label>
+      <label class="field">Name<input type="text" id="pdName" required></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="pdActive"> Here today</label>
+    <div class="dlg-actions">
+      <button type="button" class="btn danger" id="pdDelete">Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="pdCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="askDlg">
+  <form class="dlg" method="dialog" id="askForm">
+    <h3 id="askTitle"></h3>
+    <p id="askMsg" style="margin:0;color:var(--muted)"></p>
+    <input type="text" id="askInput" class="askin" hidden>
+    <p id="askErr" style="margin:0;color:var(--danger);font-size:13px" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="askNo">Cancel</button>
+      <button type="submit" class="btn primary" id="askYes">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="setDlg">
+  <form class="dlg" method="dialog" id="setForm">
+    <h3>Settings</h3>
+    <label class="field">Team name<input type="text" id="sTeam"></label>
+    <div class="row2">
+      <label class="field">Half length (min)<input type="number" id="sHalf" min="1" max="90"></label>
+      <span></span>
+    </div>
+    <div class="row2">
+      <label class="field"><span><span class="cb">C</span> shift (min)</span><input type="number" id="sShiftC" min="1" max="40" step="0.5"></label>
+      <label class="field">Others' shift (min)<input type="number" id="sShiftO" min="1" max="40" step="0.5"></label>
+    </div>
+    <div class="row2">
+      <label class="field"><span><span class="cb bb">B</span> shift (min)</span><input type="number" id="sShiftB" min="0.5" max="40" step="0.5"></label>
+      <span></span>
+    </div>
+    <p class="muted" style="margin:-6px 0 0;font-size:13px">How long a player stays on before their sub is due. Timer colours go from green to red over the shift. The keeper's shift is a full half.</p>
+    <label class="field">Minimum minutes per player<input type="number" id="sMin" min="0" max="90" placeholder="Auto"></label>
+    <p class="muted" id="sMinHelp" style="margin:-6px 0 0;font-size:13px"></p>
+    <label class="chk"><input type="checkbox" id="sGk"> Include goalkeeper in sub suggestions</label>
+    <div class="chk"><label class="chk"><input type="checkbox" id="sSound"> Ding when a sub is due</label><button type="button" class="btn sm" id="sTestDing">Test</button></div>
+    <label class="field">Test speed (for trying it out, not for games)
+      <select id="sSpeed"><option value="1">Real time</option><option value="5">5× faster</option><option value="10">10× faster</option><option value="30">30× faster</option><option value="60">60× faster (1 min = 1 sec)</option></select>
+    </label>
+    <hr>
+    <div class="field">Adjust game clock (forgot to start it?)
+      <div style="display:flex;gap:8px;margin-top:2px">
+        <button type="button" class="btn sm" data-adj="-60000">−1 min</button>
+        <button type="button" class="btn sm" data-adj="-10000">−10 s</button>
+        <button type="button" class="btn sm" data-adj="10000">+10 s</button>
+        <button type="button" class="btn sm" data-adj="60000">+1 min</button>
+      </div>
+    </div>
+    <hr>
+    <div class="dlg-actions" style="justify-content:flex-start">
+      <button type="button" class="btn" id="sCopy">Copy roster</button>
+      <button type="button" class="btn" id="sPaste">Paste roster</button>
+      <button type="button" class="btn" id="sReset">New game (keep roster)</button>
+      <button type="button" class="btn danger" id="sWipe">Erase everything</button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="sCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+const KEY = 'sideline-minutes.v1';
+const FORMS = ['2-3','3-2','2-1-2','2-2-1','1-2-2','1-3-1','3-1-1'];   // 6-a-side: keeper + 5
+const FORMS5 = ['1-2-1','2-2','2-1-1','1-1-2','3-1','1-3'];          // 5-a-side: keeper + 4
+// The permanent team roster: [name, number, positions]. A fresh start or "Erase everything"
+// begins with it, and a phone that already has players is brought in line with it once.
+const TEAM = [['Kline', '12'], ['Pat', '10'], ['Justin', '9'], ['Kinley', '26'], ['Seth', '11'], ['Zack', '33'], ['Nick', '7'], ['Diego', '6'],
+  ['David', '17'], ['Chey', '3'], ['Blake', '5'], ['Eure', '87'], ['Luke Turner', '22'], ['Ryan', '14'], ['Luke Shiderly', '00', ['GK']]];
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function fresh() {
+  return {
+    v: 1,
+    settings: { team: 'My Team', halfMin: 20, shiftC: 5, shiftOther: 3, shiftB: 2, minMin: null, formation: '2-1-2', gkSuggest: false, benchSort: 'need', sound: true, m2: true, m3: true, m4: true, m5: true },
+    players: TEAM.map(([name, num, pos]) => ({ id: uid(), name, num, photo: '', active: true, pos: pos || [], core: false, beg: false })),
+    game: { running: false, startedAt: 0, accum: 0, half: 1, halfStart: 0 },
+    slots: [null, null, null, null, null, null],
+    stats: {},
+    log: []
+  };
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.v === 1) {
+      if (!s.settings.m2) { if (s.settings.halfMin === 25) s.settings.halfMin = 20; s.settings.minMin = null; s.settings.m2 = true; }
+      if (s.settings.shiftC == null) { s.settings.shiftC = 5; s.settings.shiftOther = 3; }
+      if (!s.settings.m3) { if (s.settings.formation === '2-3') s.settings.formation = '2-1-2'; s.settings.sound = true; s.settings.m3 = true; }
+      if (!s.settings.m4) { s.settings.shiftB = 2; s.settings.m4 = true; }
+      if (!s.settings.m5) { syncTeam(s); s.settings.m5 = true; }
+      return s;
+    }
+  } catch (e) {}
+  return null;
+}
+// Make the saved roster match TEAM. Players are matched by name, then by number, so their
+// photo, positions and C/B tags are kept. Missing players are added; anyone else is removed.
+function syncTeam(s) {
+  const left = [...s.players];
+  s.players = TEAM.map(([name, num, pos]) => {
+    let i = left.findIndex(p => p.name.trim().toLowerCase() === name.toLowerCase());
+    if (i < 0) i = left.findIndex(p => String(p.num || '').trim() === num);
+    const p = i >= 0 ? left.splice(i, 1)[0] : { id: uid(), photo: '', active: true, pos: [], core: false, beg: false };
+    p.name = name; p.num = num;
+    if (pos) p.pos = [...new Set([...(p.pos || []), ...pos])];
+    return p;
+  });
+  const gone = new Set(left.map(p => p.id));
+  s.slots = s.slots.map(id => gone.has(id) ? null : id);
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('Could not save — storage may be full. Try removing a photo.'); }
+}
+
+let S = load() || fresh();
+let sel = null;          // {slot:i} or {bench:id}
+let undoStack = [];
+let tab = 'field';
+
+/* ---------- time helpers ---------- */
+// Test speed: makes the game clock run faster for trying things out. 1 = real time.
+const spd = () => S.game.speed || 1;
+const gnow = () => S.game.accum + (S.game.running ? (Date.now() - S.game.startedAt) * spd() : 0);
+function setSpeed(v) {
+  mutate(() => {
+    const g = S.game;
+    if (g.running) { g.accum += (Date.now() - g.startedAt) * spd(); g.startedAt = Date.now(); }
+    g.speed = v;
+  }, false);
+  toast(v === 1 ? 'Clock back to real time' : `Test speed ${v}× — not for a real game`);
+}
+const P = id => S.players.find(p => p.id === id);
+const st = id => S.stats[id] || (S.stats[id] = { played: 0, onSince: null, benchSince: gnow(), stints: 0, longest: 0 });
+const isOn = id => S.slots.includes(id);
+const playedMs = (id, t) => { const s = st(id); return s.played + (s.onSince != null ? Math.max(0, t - s.onSince) : 0); };
+const stintMs  = (id, t) => { const s = st(id); return s.onSince != null ? Math.max(0, t - s.onSince) : 0; };
+const benchMs  = (id, t) => { const s = st(id); return s.benchSince != null ? Math.max(0, t - s.benchSince) : 0; };
+function enter(id, t) { const s = st(id); s.onSince = t; s.benchSince = null; s.stints++; }
+function leave(id, t) {
+  const s = st(id);
+  if (s.onSince != null) {
+    const d = Math.max(0, t - s.onSince);
+    s.played += d; s.longest = Math.max(s.longest, d);
+    if (d === 0 && s.stints > 0) s.stints--;   // lineup shuffles before kickoff don't count
+  }
+  s.onSince = null; s.benchSince = t;
+}
+function fmt(ms) {
+  const s = Math.floor(Math.max(0, ms) / 1000);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+// Each player's shift length: C players and everyone else have their own; the keeper's shift is a half.
+const shiftMs = id => (S.slots[0] === id ? S.settings.halfMin : P(id) && P(id).core ? S.settings.shiftC : P(id) && P(id).beg ? (S.settings.shiftB || 2) : S.settings.shiftOther) * 60000;
+const dueMs = (id, t) => shiftMs(id) - stintMs(id, t);   // <= 0 means the shift is up
+function heat(ms, lim) {
+  const r = ms / lim;
+  let h, l;
+  if (r <= 1) { h = 130 * (1 - r); l = 40; } else { h = 0; l = Math.max(18, 40 - (r - 1) * 44); }
+  return { bg: `hsl(${h.toFixed(0)} 72% ${l.toFixed(0)}%)`, dark: r <= 1 && h > 30 && h < 95, hot: r >= 1 };
+}
+function avColor(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 42% 38%)`; }
+function initials(n) { return n.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?'; }
+function avatar(p) {
+  return `<span class="av" style="--avbg:${avColor(p.name)}">${p.photo ? `<img src="${p.photo}" alt="">` : esc(initials(p.name))}</span>`;
+}
+const label = p => tag(p) + (p.num ? '#' + esc(p.num) + ' ' : '') + esc(p.name);
+const first = p => esc(p.name.trim().split(/\s+/)[0]);
+
+/* ---------- positions ---------- */
+const POS = ['GK', 'DEF', 'MID', 'FWD'];
+const posOf = p => p.pos || [];
+const slotLab = i => layout(S.settings.formation)[i].lab;
+// Can player p play a slot labelled lab? No positions set = any outfield spot.
+function fits(p, lab) {
+  const ps = posOf(p);
+  if (lab === 'GK') return ps.includes('GK');
+  if (lab === 'MID') return ps.includes('MID');   // the MID spot is midfielders only, no exceptions
+  const out = ps.filter(x => x !== 'GK');
+  if (!ps.length) return true;
+  if (!out.length) return false;
+  if (lab === 'FIELD') return true;
+  const hasMid = layout(S.settings.formation).some(l => l.lab === 'MID');
+  return out.includes(lab) || (!hasMid && out.includes('MID'));
+}
+const posText = p => posOf(p).length ? posOf(p).join(' · ') : 'Any outfield';
+
+/* ---------- minimum minutes ---------- */
+// The keeper (whoever is in goal) plays the whole game, so they're left out of the minimum and average math.
+const keeperId = () => S.slots[0];
+const isKeeper = id => !!id && S.slots[0] === id;
+const outfieldCount = () => Math.max(1, S.players.filter(p => p.active && !isKeeper(p.id)).length);
+const evenSplit = (half = S.settings.halfMin, n = outfieldCount()) => Math.min(2 * half, (sideSize() - 1) * 2 * half / n);
+// Auto minimum: 60% of an even split of the outfield spots, rounded down to the minute.
+const autoMinMin = (half = S.settings.halfMin, n = outfieldCount()) => Math.floor(0.6 * evenSplit(half, n));
+const minMinutes = () => S.settings.minMin ?? autoMinMin();
+const minMs = () => minMinutes() * 60000;
+const gameLenMs = () => 2 * S.settings.halfMin * 60000;
+const leftMs = t => Math.max(0, gameLenMs() - t);
+const needMs = (id, t) => isKeeper(id) ? 0 : Math.max(0, minMs() - playedMs(id, t));
+// Bench player can't reach the minimum unless they go on very soon.
+const atRisk = (id, t) => { const n = needMs(id, t); return n > 0 && n >= leftMs(t) * 0.6; };
+
+/* ---------- formation ---------- */
+const rowsOf = f => f.split('-').map(Number);
+const outfieldOf = f => rowsOf(f).reduce((a, b) => a + b, 0);
+const sideSize = () => outfieldOf(S.settings.formation) + 1;   // 6 for 6-a-side, 5 for 5-a-side
+const validForm = f => /^\d(-\d){0,2}$/.test(f) && rowsOf(f).every(n => n >= 1) && [4, 5].includes(outfieldOf(f));
+function layout(f) {
+  const rows = rowsOf(f), n = rows.length;
+  const ys = n === 1 ? [45] : n === 2 ? [61, 22] : [63, 39, 15];
+  const out = [{ x: 50, y: 87.5, lab: 'GK', tight: false }];
+  rows.forEach((c, ri) => {
+    const lab = n === 1 ? 'FIELD' : ri === 0 ? 'DEF' : ri === n - 1 ? 'FWD' : 'MID';
+    for (let i = 0; i < c; i++) out.push({ x: (i + 1) * 100 / (c + 1), y: ys[ri], lab, tight: c >= 4 });
+  });
+  return out;
+}
+
+/* ---------- in-page confirm / prompt ---------- */
+function ask({ title, msg = '', ok = 'OK', danger = false, input = null, validate = null, value = '' }) {
+  return new Promise(res => {
+    const d = $('#askDlg'), inp = $('#askInput'), err = $('#askErr');
+    $('#askTitle').textContent = title; $('#askMsg').textContent = msg;
+    $('#askYes').textContent = ok; $('#askYes').className = 'btn ' + (danger ? 'danger' : 'primary');
+    inp.hidden = input == null; inp.value = value || ''; inp.placeholder = input || ''; err.hidden = true;
+    let done = false;
+    const finish = v => { if (done) return; done = true; d.close(); res(v); };
+    $('#askNo').onclick = () => finish(input == null ? false : null);
+    d.oncancel = e => { e.preventDefault(); finish(input == null ? false : null); };
+    $('#askForm').onsubmit = e => {
+      e.preventDefault();
+      if (input == null) return finish(true);
+      const v = inp.value.trim();
+      const m = validate && validate(v);
+      if (m) { err.textContent = m; err.hidden = false; return; }
+      finish(v);
+    };
+    d.showModal(); if (input != null) inp.focus();
+  });
+}
+
+/* ---------- mutations ---------- */
+function mutate(fn, undoable = true) {
+  if (undoable) { undoStack.push(JSON.stringify(S)); if (undoStack.length > 30) undoStack.shift(); }
+  fn(); save(); render();
+}
+function subIn(i, inId) {
+  const outId = S.slots[i];
+  mutate(() => {
+    const t = gnow();
+    if (outId) leave(outId, t);
+    S.slots[i] = inId; enter(inId, t);
+    if (t > 0) { setHome(inId, slotLab(i)); S.log.push({ t, half: S.game.half, out: outId, in: inId }); }
+  });
+  const pi = P(inId), po = outId && P(outId);
+  let msg = po ? `${pi.name} in · ${po.name} out` : `${pi.name} in`;
+  const warn = fieldWarnings().join(' · ');
+  if (warn) msg += ' · ' + warn;
+  else if (anyCHere() && po && po.core && !pi.core && cOnField() < C_TARGET) msg += ' · Only 1 C on';
+  toast(msg);
+}
+// Bench player in at spot x, the player at x moves to spot y, the player at y comes off.
+function moveSub(y, x, inId) {
+  const outId = S.slots[y], mId = S.slots[x], labY = slotLab(y), labX = slotLab(x);
+  mutate(() => {
+    const t = gnow();
+    leave(outId, t);
+    S.slots[y] = mId; S.slots[x] = inId; enter(inId, t); setHome(inId, labX);
+    if (t > 0) S.log.push({ t, half: S.game.half, out: outId, in: inId, move: { id: mId, from: labX, to: labY } });
+  });
+  const warn = fieldWarnings().join(' · ');
+  toast(`${P(mId).name} to ${labY} · ${P(inId).name} in at ${labX} · ${P(outId).name} off${warn ? ' · ' + warn : ''}`);
+}
+// Make every due sub at once, exactly as planned together (so nobody comes off and straight back on).
+const dueSubs = (list, t) => list.filter(s => s.in && !s.swap && (s.force || (s.out && dueMs(s.out, t) <= 0)));
+function applyDueSubs() {
+  const t0 = gnow(), list = dueSubs(suggestions(), t0);
+  if (!list.length) return;
+  const names = [];
+  mutate(() => {
+    const t = gnow();
+    list.forEach(s => {
+      if (S.slots[s.slot] !== (s.out || null)) return;            // board changed since the plan: skip
+      if (s.move) {
+        const x = s.move.from, mId = S.slots[x]; if (mId !== s.move.id) return;
+        leave(s.out, t); S.slots[s.slot] = mId; S.slots[x] = s.in; enter(s.in, t); setHome(s.in, slotLab(x));
+        if (t > 0) S.log.push({ t, half: S.game.half, out: s.out, in: s.in, move: { id: mId, from: slotLab(x), to: slotLab(s.slot) } });
+        names.push(`${P(s.in).name} in · ${P(mId).name} to ${slotLab(s.slot)}`);
+      } else {
+        if (s.out) leave(s.out, t);
+        S.slots[s.slot] = s.in; enter(s.in, t); setHome(s.in, slotLab(s.slot));
+        if (t > 0) S.log.push({ t, half: S.game.half, out: s.out, in: s.in });
+        names.push(`${P(s.in).name} in`);
+      }
+    });
+  });
+  const warn = fieldWarnings().join(' · ');
+  toast(`${names.length} subs made: ${names.join(', ')}${warn ? ' · ' + warn : ''}`);
+}
+function toBench(i) {
+  const id = S.slots[i]; if (!id) return;
+  mutate(() => { const t = gnow(); leave(id, t); S.slots[i] = null; if (t > 0) S.log.push({ t, half: S.game.half, out: id, in: null }); });
+  const warn = fieldWarnings().join(' · '); if (warn) toast(warn);
+}
+function togglePlay() {
+  const g = S.game;
+  if (g.half > 2) return;
+  mutate(() => {
+    if (g.running) { g.accum += (Date.now() - g.startedAt) * spd(); g.running = false; }
+    else {
+      if (gnow() === 0) { S.home = {}; S.slots.forEach((id, i) => setHome(id, slotLab(i))); }
+      g.startedAt = Date.now(); g.running = true;
+    }
+  }, false);
+  wake();
+}
+async function endHalf() {
+  const g = S.game;
+  const ok = await ask(g.half === 1
+    ? { title: 'Go to halftime?', msg: 'The clock pauses until you start the 2nd half.', ok: 'Halftime' }
+    : { title: 'End the game?', msg: 'Final minutes get locked in. You can still undo.', ok: 'End game' });
+  if (!ok) return;
+  mutate(() => {
+    if (g.running) { g.accum += (Date.now() - g.startedAt) * spd(); g.running = false; }
+    if (g.half === 1) { g.half = 2; g.halfStart = g.accum; } else { g.half = 3; }
+  });
+  wake();
+  if (S.game.half === 3) switchTab('totals');
+}
+function newGame() {
+  mutate(() => {
+    S.game = { running: false, startedAt: 0, accum: 0, half: 1, halfStart: 0 };
+    S.log = []; S.stats = {}; S.home = {};
+    S.players.forEach(p => st(p.id));
+    S.slots.forEach(id => { if (id) enter(id, 0); });
+  });
+  wake();
+}
+function addPlayer(name, num, pos = [], core = false, beg = false) {
+  mutate(() => {
+    const p = { id: uid(), name: name.trim(), num: String(num || '').trim(), photo: '', active: true, pos, core, beg };
+    S.players.push(p); st(p.id);
+    if (gnow() === 0) { const i = S.slots.indexOf(null); if (i >= 0) { S.slots[i] = p.id; enter(p.id, 0); } }
+  });
+}
+function setPresent(id, v) {
+  mutate(() => {
+    const p = P(id); p.active = v;
+    const t = gnow();
+    if (!v) { const i = S.slots.indexOf(id); if (i >= 0) { leave(id, t); S.slots[i] = null; } }
+    else st(id).benchSince = t;
+  });
+}
+
+/* ---------- selection / taps ---------- */
+function benchPlayers() { return S.players.filter(p => p.active && !isOn(p.id)); }
+function tapSlot(i) {
+  if (!sel) { sel = { slot: i }; return render(); }
+  if (sel.slot === i) { sel = null; return render(); }
+  if (sel.slot != null) {
+    const j = sel.slot; sel = null;
+    mutate(() => { [S.slots[i], S.slots[j]] = [S.slots[j], S.slots[i]]; });
+    return;
+  }
+  const inId = sel.bench; sel = null; smartSub(i, inId);
+}
+// A hand sub in one tap: if the incoming player can't play that spot but someone already on the
+// field can (e.g. Diego on for Blake at MID), that player slides over and Diego takes their spot.
+function smartSub(i, inId) {
+  const lab = slotLab(i), pin = P(inId);
+  if (!S.slots[i] || lab === 'GK' || fits(pin, lab)) return subIn(i, inId);
+  const t = gnow();
+  // Prefer someone with real time left on their shift, so they aren't due off right after moving.
+  const fresh = m => dueMs(m.id, t) >= Math.min(120000, 0.4 * shiftMs(m.id));
+  const movers = S.slots.map((id, j) => ({ id, i: j }))
+    .filter(m => m.id && m.i !== i && m.i !== 0 && fits(P(m.id), lab) && fits(pin, slotLab(m.i)))
+    .sort((a, b) => fresh(b) - fresh(a) || moveCost(a, lab) - moveCost(b, lab) || dueMs(b.id, t) - dueMs(a.id, t));
+  if (!movers.length) return subIn(i, inId);
+  moveSub(i, movers[0].i, inId);
+}
+function tapBench(id) {
+  if (sel && sel.slot != null) { const i = sel.slot; sel = null; smartSub(i, id); return; }
+  sel = (sel && sel.bench === id) ? null : { bench: id };
+  render();
+}
+
+/* ---------- rendering ---------- */
+// Best replacement for the player the coach tapped (injury, tired, etc.).
+// Uses the normal plan; if the rules leave nobody, falls back to the best player who can play the spot.
+let selPick = null;
+function pickFor(i) {
+  const bench = benchPriority(gnow());
+  if (!bench.length) return null;
+  const s = suggestions(i).find(x => x.slot === i && x.in);
+  if (s) return s;
+  const lab = slotLab(i), c = bench.find(p => fits(p, lab)) || (lab === 'GK' ? null : bench.find(p => posOf(p).some(x => x !== 'GK') || !posOf(p).length));
+  return c ? { slot: i, out: S.slots[i] || null, in: c.id, lab, relaxed: !fits(c, lab) ? 'pos' : 'rules' } : null;
+}
+function render() {
+  selPick = tab === 'field' && sel && sel.slot != null ? pickFor(sel.slot) : null;
+  renderHeader();
+  if (tab === 'field') { renderField(); renderSuggest(); renderBench(); }
+  if (tab === 'totals') renderTotals();
+  if (tab === 'roster') renderRoster();
+  renderHint();
+  tick();
+}
+function renderHeader() {
+  const g = S.game, t = gnow();
+  $('#team').textContent = S.settings.team;
+  const pb = $('#playBtn');
+  if (g.half > 2) { pb.disabled = true; pb.textContent = 'Full time'; pb.className = 'btn'; }
+  else {
+    pb.disabled = false;
+    pb.textContent = g.running ? '❚❚ Pause' : (t > 0 ? (g.half === 2 && t === g.halfStart ? '▶ 2nd half' : '▶ Resume') : '▶ Kick off');
+    pb.className = 'btn ' + (g.running ? 'pause' : 'primary');
+  }
+  const hb = $('#halfBtn');
+  hb.hidden = !((g.running || t > 0) && g.half <= 2 && !(g.half === 2 && !g.running && t === g.halfStart));
+  hb.textContent = g.half === 1 ? 'Halftime' : 'End game';
+  $('#undoBtn').disabled = !undoStack.length;
+  $('#legendMax').textContent = 'Shift up';
+  $('#halfLen').textContent = S.game.half > 2 ? '' : ` / ${S.settings.halfMin}`;
+  $('#simBadge').hidden = spd() === 1; $('#simBadge').textContent = `TEST ${spd()}× · tap for real time`;
+}
+// Sound: browsers only allow audio after a tap, so the context is unlocked on the first click.
+let actx = null;
+function unlockAudio() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) {}
+}
+function ding(force) {
+  if (!force && S.settings.sound === false) return;
+  try {
+    unlockAudio(); if (!actx) return;
+    const t0 = actx.currentTime;
+    [[880, 0], [1320, 0.16]].forEach(([f, dt]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + dt);
+      g.gain.exponentialRampToValueAtTime(0.5, t0 + dt + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.45);
+      o.connect(g).connect(actx.destination);
+      o.start(t0 + dt); o.stop(t0 + dt + 0.5);
+    });
+  } catch (e) {}
+}
+// Ding (and buzz) each time a new player's shift runs out.
+let dueSet = new Set();
+function updateNext(el, t) {
+  const txt = nextDueText(t);
+  el.hidden = !txt; el.textContent = txt;
+  el.classList.toggle('now', txt === 'Sub due now');
+  const ids = txt ? S.slots.filter((id, i) => id && (i !== 0 || S.settings.gkSuggest) && dueMs(id, t) <= 0) : [];
+  const fresh = ids.some(id => !dueSet.has(id));
+  dueSet = new Set(ids);
+  if (fresh && S.game.running) {
+    ding();
+    try { navigator.vibrate && navigator.vibrate([150, 80, 150]); } catch (e) {}
+  }
+}
+function renderField() {
+  const sel_ = $('#formSel');
+  const cur = S.settings.formation, known = [...FORMS, ...FORMS5].includes(cur);
+  const group = (n, list) => {
+    const fs = !known && outfieldOf(cur) === n - 1 ? [...list, cur] : list;
+    return `<optgroup label="${n}-a-side">${fs.map(f => `<option value="${f}">${f} (${n}-a-side)</option>`).join('')}</optgroup>`;
+  };
+  sel_.innerHTML = group(6, FORMS) + group(5, FORMS5) + '<option value="custom">Custom…</option>';
+  sel_.value = S.settings.formation;
+  const t = gnow(), L = layout(S.settings.formation);
+  $('#tokens').innerHTML = S.slots.map((id, i) => {
+    const pos = L[i], p = id && P(id);
+    const fitSel = sel && sel.bench && (fits(P(sel.bench), pos.lab) || (id && pos.lab !== 'GK' && S.slots.some((m, j) => m && j !== i && j !== 0 && fits(P(m), pos.lab) && fits(P(sel.bench), slotLab(j)))));
+    const cls = (sel && sel.slot === i ? ' sel' : '') + (pos.tight ? ' tight' : '') + (fitSel ? ' fit' : '');
+    const style = `left:${pos.x}%;top:${pos.y}%`;
+    if (!p) return `<button class="tok empty${cls}" data-slot="${i}" style="${style}" aria-label="Empty ${pos.lab} spot"><span class="pill ghost">${pos.lab}</span><span class="av">+</span><span class="nm">Empty</span></button>`;
+    const hc = heat(stintMs(id, t), shiftMs(id));
+    return `<button class="tok${cls}${hc.hot ? ' hot' : ''}" data-slot="${i}" style="${style};--heat:${hc.bg}" aria-label="${esc(p.name)}, ${pos.lab}"><span class="pill${hc.dark ? ' dk' : ''}" data-k="stint" data-id="${id}">${fmt(stintMs(id, t))}</span>${p.core ? '<span class="cb tokc">C</span>' : p.beg ? '<span class="cb bb tokc">B</span>' : ''}${avatar(p)}<span class="nm${fits(p, pos.lab) ? '' : pos.lab === 'MID' ? ' oop hard' : ' oop'}"${fits(p, pos.lab) ? '' : ` title="Playing out of position (${pos.lab})"`}>${pos.lab === 'GK' ? 'GK · ' : ''}${first(p)}</span></button>`;
+  }).join('');
+  $('#onCount').textContent = `${S.slots.filter(Boolean).length}/${S.slots.length} on`;
+  updateNext($('#nextChip'), t);
+  $('#autoLineBtn').hidden = t > 0 || !S.players.length;
+}
+// Playing-time weight by tier: C players get the most minutes, B players the fewest.
+const tierW = p => p.core ? 1.25 : p.beg ? 0.7 : 1;
+const tierRank = p => p.core ? 0 : p.beg ? 2 : 1;   // tie-break: C, then regular, then B
+const weighted = (p, t) => playedMs(p.id, t) / tierW(p);
+function benchPriority(t) {
+  // Anyone at risk of missing the minimum first, then lowest minutes for their tier, then longest rest.
+  return benchPlayers().sort((a, b) => atRisk(b.id, t) - atRisk(a.id, t) || weighted(a, t) - weighted(b, t) || benchMs(b.id, t) - benchMs(a.id, t));
+}
+const isC = id => !!(id && P(id) && P(id).core);
+const isB = id => !!(id && P(id) && P(id).beg);
+const C_TARGET = 2;
+const cOnField = () => S.slots.filter(isC).length;
+const bOnField = () => S.slots.filter(isB).length;
+const cHere = () => S.players.filter(p => p.active && p.core).length;
+const anyCHere = () => cHere() > 0;
+// Fewest C's allowed on the field: 2 while any B is on, otherwise 1 (never more than are here).
+const cNeeded = bOn => Math.min(cHere(), bOn > 0 ? 2 : 1);
+const tag = p => p.core ? '<span class="cb">C</span> ' : p.beg ? '<span class="cb bb">B</span> ' : '';
+const misfitMid = o => o.lab === 'MID' && !fits(P(o.id), 'MID');
+// Home position: where a player started the game (or first came on). Players go back there when they can.
+const homeOf = id => S.home && S.home[id];
+const setHome = (id, lab) => { S.home = S.home || {}; if (id && !S.home[id] && lab !== 'GK' && P(id) && fits(P(id), lab)) S.home[id] = lab; };
+// 0 = moving them home, 1 = neutral, 2 = pulling them off their home spot
+const moveCost = (m, lab) => homeOf(m.id) === lab ? 0 : homeOf(m.id) === slotLab(m.i) ? 2 : 1;
+function suggestions(forceSlot = -1) {
+  const t = gnow(), bench = benchPriority(t);
+  if (!bench.length) return [];
+  const anyC = anyCHere();
+  let cOn = cOnField(), bOn = bOnField();   // simulated counts if every suggestion is made together
+  const used = new Set(), usedSlots = new Set(), out = [];
+  // A swap is OK if the field still meets the C rule afterwards, or at least isn't made worse.
+  const safe = (cA, bA) => cA >= cNeeded(bA) || (cA >= cOn && bA <= bOn);
+  // strict: also keep a second C on if there is one (relaxed for a tired C, or when nothing else works)
+  const choose = (lab, o, strict, only, allowTired) => {
+    const oc = isC(o && o.id) ? 1 : 0, ob = isB(o && o.id) ? 1 : 0;
+    // Rank by minutes for their tier. Small nudges (never big enough to starve anyone):
+    // a C when fewer than two are on, and a player whose home position is this spot.
+    const wantC = anyC && cOn - oc < C_TARGET;
+    // Home spot: a bonus for coming on there, a bigger penalty for coming on somewhere else.
+    const homeAdj = p => !homeOf(p.id) ? 0 : homeOf(p.id) === lab ? -60000 : 120000;
+    // Credit for time sitting: every 2.5 min on the bench counts like 1 min less played, so nobody gets stuck there.
+    const sitCredit = p => 0.4 * Math.min(benchMs(p.id, t), 720000);
+    const key = p => weighted(p, t) - sitCredit(p) - (wantC && p.core ? 120000 : 0) + homeAdj(p);
+    // Someone who only just came off rests at least a minute first, unless nobody else can fill the spot.
+    // (halftime counts as rest too)
+    const rested = p => st(p.id).stints === 0 || benchMs(p.id, t) >= 60000 || (S.game.half === 2 && st(p.id).benchSince != null && st(p.id).benchSince <= S.game.halfStart);
+    const cands = bench.filter(p => !used.has(p.id) && fits(p, lab) && (!only || only(p)) && (allowTired || rested(p)))
+      .sort((a, b) => rested(b) - rested(a) || atRisk(b.id, t) - atRisk(a.id, t) || key(a) - key(b) || tierRank(a) - tierRank(b));
+    for (const c of cands) {
+      const cA = cOn - oc + (c.core ? 1 : 0), bA = bOn - ob + (c.beg ? 1 : 0);
+      if (!safe(cA, bA)) continue;
+      if (strict && cA < Math.min(C_TARGET, cOn)) continue;
+      used.add(c.id);
+      return c;
+    }
+    return null;
+  };
+  const push = (o, c, lab, extra) => {
+    const before = cOn, oc = isC(o.id);
+    cOn += (c.core ? 1 : 0) - (oc ? 1 : 0);
+    bOn += (c.beg ? 1 : 0) - (isB(o.id) ? 1 : 0);
+    out.push(Object.assign({ slot: o.i, out: o.id || null, in: c.id, lab, cBoost: anyC && c.core && !oc && before < C_TARGET }, extra));
+    usedSlots.add(o.i);
+  };
+  // Position move: a fresh player already on the field slides into the spot being vacated,
+  // and the bench player takes over the spot they left.
+  const tryMove = (lab, o, strict) => {
+    const movers = S.slots.map((id, i) => ({ id, i }))
+      .filter(m => m.id && m.i !== o.i && m.i !== 0 && !usedSlots.has(m.i) && fits(P(m.id), lab))
+      // Prefer someone with time left on their shift, then someone heading home, then the freshest.
+      .sort((a, b) => moveFresh(b) - moveFresh(a) || moveCost(a, lab) - moveCost(b, lab) || dueMs(b.id, t) - dueMs(a.id, t));
+    for (const m of movers) { const c = choose(slotLab(m.i), o, strict); if (c) return { m, c }; }
+    return null;
+  };
+  const moveFresh = m => dueMs(m.id, t) >= Math.min(120000, 0.4 * shiftMs(m.id)) ? 1 : 0;
+  const snap = () => ({ cOn, bOn, used: [...used], usedSlots: [...usedSlots], n: out.length });
+  const restore = z => { cOn = z.cOn; bOn = z.bOn; used.clear(); z.used.forEach(x => used.add(x)); usedSlots.clear(); z.usedSlots.forEach(x => usedSlots.add(x)); out.length = z.n; };
+  const attempt = (o, extra) => {
+    const strictFor = () => false;
+    // 1) a rested bench player who plays the spot
+    for (const pass of [1, 2]) { const c = choose(o.lab, o, strictFor(pass)); if (c) { push(o, c, o.lab, extra); return true; } }
+    // 2) a position move: a teammate slides over and a rested bench player takes their spot
+    for (const pass of [1, 2]) {
+      const r = tryMove(o.lab, o, strictFor(pass));
+      if (r) { push(o, r.c, o.lab, Object.assign({ move: { id: r.m.id, from: r.m.i }, inLab: slotLab(r.m.i) }, extra)); usedSlots.add(r.m.i); return true; }
+    }
+    // 3) last resort: someone who only just came off
+    const c = choose(o.lab, o, false, null, true); if (c) { push(o, c, o.lab, extra); return true; }
+    return false;
+  };
+  // 1) empty spots
+  S.slots.forEach((id, i) => {
+    if (id) return;
+    const lab = slotLab(i), c = choose(lab, null, false);
+    if (c) push({ i, id: null }, c, lab, { force: true });
+  });
+  // 2) every player whose shift is up (or a non-midfielder in the MID spot) gets a suggestion, most overdue first
+  const onField = S.slots.map((id, i) => ({ id, i, lab: slotLab(i) })).filter(o => o.id && (o.lab !== 'GK' || S.settings.gkSuggest || o.i === forceSlot));
+  // The MID player counts as due up to a minute early when another midfielder on the field is due now,
+  // so it can be one change (that midfielder slides into MID) instead of two subs back to back.
+  const midSoon = o => o.lab === 'MID' && dueMs(o.id, t) <= 60000 &&
+    S.slots.some((id, j) => id && j !== o.i && j !== 0 && slotLab(j) !== 'MID' && fits(P(id), 'MID') && dueMs(id, t) <= 0);
+  const isDue = o => o.i === forceSlot || misfitMid(o) || dueMs(o.id, t) <= 0 || midSoon(o);
+  // The MID spot is planned first so a midfielder can slide in before anyone else is moved around.
+  const urgency = o => (o.i === forceSlot ? 1e12 : 0) + (misfitMid(o) ? 1e9 : 0) + (o.lab === 'MID' ? 5e8 : 0) - dueMs(o.id, t) + (needMs(o.id, t) === 0 ? 30000 : 0);
+  onField.sort((a, b) => urgency(b) - urgency(a));
+  let blocked = [];
+  for (const o of onField.filter(isDue)) if (!usedSlots.has(o.i) && !attempt(o, o.i === forceSlot || misfitMid(o) || (midSoon(o) && dueMs(o.id, t) > 0) ? { force: true } : null)) blocked.push(o);
+  // 3) retry anyone blocked now that the other subs are counted
+  blocked = blocked.filter(o => usedSlots.has(o.i) ? false : !attempt(o));
+  // 4) a C held on only by the C/B rule: take a B off at the same time so the C can rest
+  blocked = blocked.filter(o => {
+    if (!isC(o.id) || usedSlots.has(o.i)) return true;
+    const bs = onField.filter(m => isB(m.id) && !usedSlots.has(m.i) && m.i !== o.i).sort((a, b) => dueMs(a.id, t) - dueMs(b.id, t));
+    for (const m of bs) {
+      const z = snap();
+      const x = choose(m.lab, m, false, p => !p.beg);
+      if (x) {
+        push(m, x, m.lab, { force: true, pairFor: o.id });
+        if (attempt(o)) return false;
+      }
+      restore(z);
+    }
+    return true;
+  });
+  // 5) a preview of the next sub in each position line
+  const shown = new Set(out.map(s => s.lab));
+  for (const o of onField) {
+    if (usedSlots.has(o.i) || shown.has(o.lab) || isDue(o)) continue;
+    shown.add(o.lab);
+    const z = snap(); if (!attempt(o)) restore(z);
+  }
+  // 6) two players on the field who'd each be better in the other's spot (back to their home positions)
+  for (let a = 1; a < S.slots.length; a++) for (let b = a + 1; b < S.slots.length; b++) {
+    const A = S.slots[a], B = S.slots[b], la = slotLab(a), lb = slotLab(b);
+    if (!A || !B || la === lb || usedSlots.has(a) || usedSlots.has(b)) continue;
+    if (!fits(P(A), lb) || !fits(P(B), la)) continue;
+    const gain = (homeOf(A) === lb) + (homeOf(B) === la), loss = (homeOf(A) === la) + (homeOf(B) === lb);
+    if (gain > 0 && loss === 0) { out.push({ swap: [a, b], lab: '↔' }); usedSlots.add(a); usedSlots.add(b); }
+  }
+  for (const o of blocked) {
+    const fitsAny = bench.some(p => !used.has(p.id) && fits(p, o.lab));
+    out.push({ slot: o.i, out: o.id, in: null, lab: o.lab, why: fitsAny ? 'c' : 'none' });
+  }
+  // Order by when the sub is due: forced ones (empty spot, wrong player at MID, paired) first.
+  const due = s => s.force ? -1e12 : s.out ? dueMs(s.out, t) - (s.cBoost ? 60000 : 0) : -1e12;
+  return out.sort((a, b) => (!!b.in - !!a.in) || (!!b.swap - !!a.swap) || due(a) - due(b));
+}
+const hasMidSpot = () => layout(S.settings.formation).some(l => l.lab === 'MID');
+const midSlots = () => layout(S.settings.formation).map((l, i) => l.lab === 'MID' ? i : -1).filter(i => i >= 0);
+const midsHere = () => S.players.filter(p => p.active && fits(p, 'MID')).length;
+function midWarning() {
+  if (!hasMidSpot() || !S.players.length) return '';
+  if (midSlots().some(i => !S.slots[i] || !fits(P(S.slots[i]), 'MID'))) return 'MID spot needs a midfielder';
+  return '';
+}
+// Everything wrong with the field right now, for the status line and sub messages.
+const fieldWarnings = () => [midWarning(), balanceWarning()].filter(Boolean);
+// Warning text when the field breaks the C/B rule, or '' when it's fine.
+function balanceWarning() {
+  if (!anyCHere()) return '';
+  const c = cOnField(), b = bOnField();
+  if (c >= cNeeded(b)) return '';
+  return b > 0 ? `B on with only ${c} C` : 'No C on the field';
+}
+const dueLabel = d => d <= 0 ? (d <= -60000 ? `Now · ${fmt(-d)} over` : 'Sub now') : `in ${fmt(d)}`;
+function nextDueText(t) {
+  const ids = S.slots.filter((id, i) => id && (i !== 0 || S.settings.gkSuggest));
+  if (!ids.length || !benchPlayers().length) return '';
+  const d = Math.min(...ids.map(id => dueMs(id, t)));
+  return d <= 0 ? 'Sub due now' : `Next sub in ${fmt(d)}`;
+}
+// Re-draw suggestions only when the picks themselves change (e.g. a mover is no longer fresh).
+let sugSig = '';
+const sigOf = list => list.map(s => [s.slot, s.in, s.out, s.move && s.move.id, s.swap, s.in && (s.force || (s.out && dueMs(s.out, gnow()) <= 0))].join(':')).join('|');
+function refreshSuggestIfChanged() { if (sigOf(suggestions()) !== sugSig) renderSuggest(); }
+function renderSuggest() {
+  const box = $('#suggest'), t = gnow(), list = suggestions();
+  sugSig = sigOf(list);
+  const mm = minMinutes(), under = S.players.filter(p => p.active && needMs(p.id, t) > 0);
+  const risk = under.filter(p => !isOn(p.id) && atRisk(p.id, t));
+  const status = S.players.length ? `<div class="minline"><span>Minimum <b>${mm} min</b> each</span><span class="${risk.length ? 'risk' : under.length ? 'needc' : 'okc'}">${under.length ? `${under.length} still need minutes${risk.length ? ` · ${risk.length} at risk` : ''}` : 'Everyone has their minimum'}</span>${anyCHere() ? `<span class="${balanceWarning() ? 'risk' : cOnField() < C_TARGET ? 'needc' : 'okc'}"><span class="cb">C</span> ${cOnField()} on${bOnField() ? ` · <span class="cb bb">B</span> ${bOnField()} on` : ''}${balanceWarning() ? ` · ${balanceWarning()}` : ''}</span>` : ''}${midWarning() ? `<span class="risk">${midWarning()}</span>` : ''}${hasMidSpot() && midsHere() < 2 ? `<span class="needc">Only ${midsHere()} midfielder${midsHere() === 1 ? '' : 's'} here</span>` : ''}<span class="muted"><b class="num" data-k="left">${fmt(leftMs(t))}</b> left</span></div>` : '';
+  if (!list.length) { box.innerHTML = status ? `<div class="suggest">${status}</div>` : ''; return; }
+  const nDue = dueSubs(list, t).length;
+  box.innerHTML = `<div class="suggest">${status}${nDue > 1 ? `<button class="btn primary doAll">Make all ${nDue} subs now</button>` : ''}<div class="s-title">Suggested subs · soonest first</div>
+    ${list.map(s => {
+      if (s.swap) {
+        const [a, b] = s.swap, A = P(S.slots[a]), B = P(S.slots[b]);
+        return `<div class="srow"><span class="slab">SWAP</span><div class="s-body">
+          <div><span class="arrow-move">↔</span> ${tag(A)}${first(A)} <b>${slotLab(a)} → ${slotLab(b)}</b></div>
+          <div><span class="arrow-move">↔</span> ${tag(B)}${first(B)} <b>${slotLab(b)} → ${slotLab(a)}</b></div>
+          <div class="pairln">Back to their starting positions</div></div>
+          <div class="when"><span class="whent">Any time</span><button class="btn sm doSwap" data-a="${a}" data-b="${b}">Swap</button></div></div>`;
+      }
+      const pin = s.in && P(s.in), pout = s.out && P(s.out);
+      const hc = pout ? heat(stintMs(s.out, t), shiftMs(s.out)) : null, nd = s.in ? needMs(s.in, t) : 0;
+      const d = s.force ? Math.min(0, s.out ? dueMs(s.out, t) : 0) : s.out ? dueMs(s.out, t) : 0, now = d <= 0;
+      return `<div class="srow${now && pin ? ' due' : ''}"${s.out ? ` data-k="duerow" data-id="${s.out}"` : ''}>
+        <span class="slab">${s.lab}</span>
+        <div class="s-body">
+          ${pout ? `<div><span class="arrow-out">▼</span> ${tag(pout)}${first(pout)} <span class="pill${hc.dark ? ' dk' : ''}" style="--heat:${hc.bg}" data-k="stint" data-id="${s.out}">${fmt(stintMs(s.out, t))}</span></div>` : `<div class="muted">Empty spot</div>`}
+          ${s.pairFor ? `<div class="pairln">Comes off with ${first(P(s.pairFor))} so two C's stay on</div>` : ''}
+          ${s.out && misfitMid({ id: s.out, lab: s.lab }) ? `<div class="pairln">Not a midfielder: swap now</div>` : ''}
+          ${s.move ? `<div class="moveln"><span class="arrow-move">↔</span> ${tag(P(s.move.id))}${first(P(s.move.id))} moves <b>${s.inLab} → ${s.lab}</b></div>` : ''}
+          ${pin ? `<div><span class="arrow-in">▲</span> ${tag(pin)}${first(pin)}${s.move ? ` in at <b>${s.inLab}</b>` : ''} · <span class="num">${fmt(playedMs(s.in, t))}</span> played${nd ? ` · <span class="${atRisk(s.in, t) ? 'risk' : 'needc'}">needs ${fmt(nd)}</span>` : ''}</div>` : `<div class="muted">${s.why === 'c' ? `Keep on for now: subbing would leave too few C's` : `No ${s.lab} on the bench`}</div>`}
+        </div>
+        ${pin ? `<div class="when"><span class="whent num"${s.out && !s.force ? ` data-k="due" data-id="${s.out}"` : ''}>${dueLabel(d)}</span><button class="btn sm doSug${now ? ' primary' : ''}" data-slot-s="${s.slot}" data-in="${s.in}"${s.move ? ` data-from="${s.move.from}"` : ''}>${s.move ? 'Sub + move' : 'Sub'}</button></div>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+}
+function sortBench(list) {
+  const t = gnow(), k = S.settings.benchSort;
+  const pl = p => playedMs(p.id, t), bn = p => benchMs(p.id, t);
+  const cmp = {
+    played: (a, b) => pl(a) - pl(b) || bn(b) - bn(a),
+    need: (a, b) => (atRisk(b.id, t) - atRisk(a.id, t)) || weighted(a, t) - weighted(b, t) || bn(b) - bn(a),
+    playedDesc: (a, b) => pl(b) - pl(a) || bn(a) - bn(b),
+    bench: (a, b) => bn(b) - bn(a) || pl(a) - pl(b),
+    benchAsc: (a, b) => bn(a) - bn(b) || pl(a) - pl(b),
+    name: (a, b) => a.name.localeCompare(b.name),
+    num: (a, b) => (parseInt(a.num) || 999) - (parseInt(b.num) || 999) || a.name.localeCompare(b.name)
+  }[k] || (() => 0);
+  return list.sort(cmp);
+}
+function renderBench() {
+  $('#benchSort').value = S.settings.benchSort;
+  const list = sortBench(benchPlayers()), t = gnow();
+  $('#benchTitle').textContent = `Bench (${list.length})`;
+  if (!S.players.length) {
+    $('#bench').innerHTML = `<div class="empty-note" style="grid-column:1/-1">No players yet.<br><br><button class="btn primary" data-goto="roster">Add your roster</button> <button class="btn" id="demoBtn">Try a demo team</button></div>`;
+    return;
+  }
+  if (!list.length) { $('#bench').innerHTML = `<div class="empty-note" style="grid-column:1/-1">Everyone's on the field.</div>`; return; }
+  const selLab = sel && sel.slot != null ? slotLab(sel.slot) : null;
+  if (selPick) list.sort((a, b) => (b.id === selPick.in) - (a.id === selPick.in));
+  $('#bench').innerHTML = list.map(p => `<button class="bc${selPick && selPick.in === p.id ? ' pick' : ''}${sel && sel.bench === p.id ? ' sel' : ''}${selLab && !fits(p, selLab) ? ' nofit' : ''}" data-bench="${p.id}">${avatar(p)}
+    <span class="info">${selPick && selPick.in === p.id ? '<span class="picktag">Suggested</span>' : ''}<span class="n">${label(p)}</span>
+    <span class="ptags${selLab && fits(p, selLab) ? ' fits' : ''}">${posText(p)}</span>
+    <span class="meta">Bench <b data-k="bench" data-id="${p.id}">${fmt(benchMs(p.id, t))}</b></span>
+    <span class="meta">Played <b>${fmt(playedMs(p.id, t))}</b></span>
+    ${needMs(p.id, t) ? `<span class="needtag ${atRisk(p.id, t) ? 'risk' : 'needc'}">Needs ${fmt(needMs(p.id, t))}</span>` : `<span class="needtag okc">Minimum met</span>`}</span></button>`).join('');
+}
+function renderHint() {
+  const h = $('#hint');
+  if (!sel || tab !== 'field') { h.hidden = true; return; }
+  let txt = '', extra = '';
+  if (sel.bench) {
+    txt = `<b>${esc(P(sel.bench).name)}</b> selected — tap the player coming off. If they can't play that spot, a teammate who can moves over automatically.`;
+  } else {
+    const id = S.slots[sel.slot], k = selPick;
+    const who = id ? `<b>${esc(P(id).name)}</b> (${slotLab(sel.slot)})` : `Empty ${slotLab(sel.slot)} spot`;
+    if (k) {
+      const plan = k.move
+        ? `<b>${esc(P(k.in).name)}</b> in at ${k.inLab}, <b>${esc(P(k.move.id).name)}</b> moves to ${k.lab}`
+        : `<b>${esc(P(k.in).name)}</b> in`;
+      const note = k.relaxed === 'pos' ? ' · nobody on the bench plays this spot' : k.relaxed === 'rules' ? ' · breaks the C/B rule' : '';
+      txt = `${who}: ${plan}${note}. Or tap another bench player.`;
+      extra = `<button class="btn sm primary" id="hSug" data-slot-s="${k.slot}" data-in="${k.in}"${k.move ? ` data-from="${k.move.from}"` : ''}>${id ? (k.move ? 'Sub + move' : 'Sub') : 'Put in'}</button>`;
+    } else txt = id ? `${who} selected — no one on the bench. Tap another spot to swap.` : `${who} — no one on the bench.`;
+    if (id) extra += `<button class="btn sm" id="hBench">To bench</button>`;
+  }
+  h.innerHTML = `<span class="h-text">${txt}</span>${extra}<button class="btn sm" id="hCancel">Cancel</button>`;
+  h.hidden = false;
+}
+function totalsRows() {
+  const t = gnow();
+  return S.players.filter(p => p.active || playedMs(p.id, t) > 0)
+    .map(p => ({ p, ms: playedMs(p.id, t), s: st(p.id) }))
+    .sort((a, b) => b.ms - a.ms || a.p.name.localeCompare(b.p.name));
+}
+function renderTotals() {
+  const t = gnow(), rows = totalsRows();
+  const fieldRows = rows.filter(r => !isKeeper(r.p.id));
+  const avg = fieldRows.length ? fieldRows.reduce((a, r) => a + r.ms, 0) / fieldRows.length : 0;
+  const max = rows.length ? rows[0].ms : 0, min = rows.length ? rows[rows.length - 1].ms : 0;
+  const subs = S.log.filter(l => l.in).length;
+  $('#cards').innerHTML = [
+    ['Game time', fmt(t)], ['Avg / outfield player', fmt(avg)], [`Below ${minMinutes()} min`, rows.filter(r => r.p.active && needMs(r.p.id, t) > 0).length], ['Subs made', subs]
+  ].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const denom = Math.max(t, gameLenMs(), 1);
+  $('#totals').innerHTML = rows.length ? rows.map(({ p, ms, s }) => {
+    const d = ms - avg, ad = Math.abs(d);
+    const dcls = ad < 30000 ? 'zero' : d > 0 ? 'pos' : 'neg';
+    const status = !p.active ? 'Not here' : isKeeper(p.id) ? `<span class="on">In goal</span> · not counted in minimum` : isOn(p.id) ? `<span class="on">On field</span> · ${fmt(stintMs(p.id, t))}` : `Bench · ${fmt(benchMs(p.id, t))}`;
+    return `<div class="trow">${avatar(p)}
+      <div style="min-width:0"><div class="nm2">${label(p)}</div>
+        <div class="st">${status} · ${s.stints} stint${s.stints === 1 ? '' : 's'}${p.active && needMs(p.id, t) ? ` · <span class="${!isOn(p.id) && atRisk(p.id, t) ? 'risk' : 'needc'}">needs ${fmt(needMs(p.id, t))}</span>` : ''}</div>
+        <div class="tbar"><i style="width:${Math.min(100, ms / denom * 100)}%"></i><span class="avg" style="left:${Math.min(100, avg / denom * 100)}%"></span><span class="minmk" style="left:${Math.min(100, minMs() / denom * 100)}%"></span></div></div>
+      <div class="right"><div class="big">${fmt(ms)}</div><div class="diff ${isKeeper(p.id) ? 'zero' : dcls}">${isKeeper(p.id) ? 'keeper' : dcls === 'zero' ? 'even' : (d > 0 ? '+' : '−') + fmt(ad)}</div></div></div>`;
+  }).join('') : `<div class="empty-note" style="border:0">No players yet.</div>`;
+  const logs = [...S.log].reverse();
+  const nm = id => { const p = id && P(id); return p ? esc(p.name) : '(removed)'; };
+  $('#log').innerHTML = logs.length ? logs.map(l => `<div class="logrow"><span class="t">${fmt(l.half === 2 ? l.t - S.game.halfStart : l.t)} ${l.half === 1 ? '1H' : '2H'}</span><span>${l.in ? `<span class="arrow-in">▲</span> ${nm(l.in)}` : ''}${l.in && l.out ? '&nbsp;&nbsp;' : ''}${l.out ? `<span class="arrow-out">▼</span> ${nm(l.out)}` : ''}${l.move ? `&nbsp;&nbsp;<span class="arrow-move">↔</span> ${nm(l.move.id)} ${l.move.from}→${l.move.to}` : ''}</span></div>`).join('') : `<div class="empty-note" style="border:0">No subs yet.</div>`;
+}
+function renderRoster() {
+  $('#roster').innerHTML = S.players.length ? [...S.players].sort((a, b) => (parseInt(a.num) || 999) - (parseInt(b.num) || 999) || a.name.localeCompare(b.name)).map(p => `
+    <div class="rrow${p.active ? '' : ' absent'}">
+      <button class="rav" data-edit="${p.id}" aria-label="Edit ${esc(p.name)}">${avatar(p)}</button>
+      <div class="rmid"><button class="rname" data-edit="${p.id}">${label(p)}${isOn(p.id) ? ' <span class="muted" style="font-weight:500;font-size:12px">· on field</span>' : ''}</button>
+        <div class="chips">${POS.map(x => `<button class="chip${posOf(p).includes(x) ? ' on' : ''}" data-pos="${x}" data-pid="${p.id}" aria-pressed="${posOf(p).includes(x)}">${x}</button>`).join('')}<button class="chip cchip${p.core ? ' on' : ''}" data-core="${p.id}" aria-pressed="${!!p.core}" title="Core player">C</button><button class="chip bchip${p.beg ? ' on' : ''}" data-beg="${p.id}" aria-pressed="${!!p.beg}" title="Beginner">B</button></div></div>
+      <label class="sw"><input type="checkbox" data-present="${p.id}"${p.active ? ' checked' : ''}> Here</label>
+    </div>`).join('') : `<div class="empty-note" style="border:0">Add players above, or <button class="btn sm" id="demoBtn">load a demo team</button></div>`;
+}
+
+let tc = 0;
+function tick() {
+  const g = S.game, t = gnow();
+  const ht = g.half > 2 ? t : t - g.halfStart;
+  $('#clockTime').textContent = fmt(ht);
+  $('#halfLbl').textContent = g.half === 1 ? '1ST' : g.half === 2 ? '2ND' : 'FT';
+  const c = $('#clock');
+  c.classList.toggle('over', g.half <= 2 && ht >= S.settings.halfMin * 60000);
+  c.classList.toggle('running', g.running);
+  if (!g.running) return;
+  $$('[data-k]').forEach(el => {
+    const id = el.dataset.id, k = el.dataset.k;
+    if (k === 'stint') {
+      const ms = stintMs(id, t), hc = heat(ms, shiftMs(id));
+      el.textContent = fmt(ms);
+      el.classList.toggle('dk', hc.dark);
+      const tok = el.closest('.tok');
+      if (tok) { tok.style.setProperty('--heat', hc.bg); tok.classList.toggle('hot', hc.hot); }
+      else el.style.setProperty('--heat', hc.bg);
+    } else if (k === 'bench') el.textContent = fmt(benchMs(id, t));
+    else if (k === 'left') el.textContent = fmt(leftMs(t));
+    else if (k === 'due') {
+      const d = dueMs(id, t); el.textContent = dueLabel(d);
+      const row = el.closest('.srow'), btn = row && row.querySelector('.doSug');
+      if (row) row.classList.toggle('due', d <= 0);
+      if (btn) btn.classList.toggle('primary', d <= 0);
+    } else if (k === 'next') updateNext(el, t);
+  });
+  ++tc;
+  if (tab === 'totals' && tc % 4 === 0) renderTotals();
+  if (tab === 'field' && tc % 4 === 0 && !sel) refreshSuggestIfChanged();
+}
+
+/* ---------- misc ---------- */
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1800); }
+function switchTab(name) {
+  tab = name; sel = null;
+  $$('nav.tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  ['field', 'totals', 'roster'].forEach(n => $('#tab-' + n).hidden = n !== name);
+  render(); window.scrollTo(0, 0);
+}
+let wl = null;
+async function wake() {
+  try {
+    if (S.game.running && 'wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+    else if (!S.game.running && wl) { await wl.release(); wl = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); render(); } });
+
+function loadDemo() {
+  const names = [['Maya Torres', 7, ['GK']], ['Liam Chen', 4, ['DEF']], ['Ava Brooks', 10, ['DEF', 'MID']], ['Noah Patel', 2, ['FWD']], ['Zoe Kim', 9, ['FWD', 'MID']], ['Eli Rivera', 1, ['FWD']], ['Nora Walsh', 11, ['DEF']], ['Leo Adams', 5, ['GK', 'DEF']], ['Isla Grant', 8, ['FWD']], ['Owen Diaz', 3, ['MID', 'FWD']], ['Ruby Shah', 6, ['DEF']], ['Max Fields', 12, ['FWD']], ['Ivy Moreno', 14, ['MID', 'DEF']], ['Sam Okafor', 15, ['DEF', 'FWD']]];
+  const core = ['Ava Brooks', 'Zoe Kim', 'Noah Patel', 'Nora Walsh', 'Owen Diaz'], beg = ['Isla Grant', 'Max Fields', 'Ruby Shah', 'Sam Okafor'];
+  names.forEach(([n, k, ps]) => addPlayer(n, k, ps, core.includes(n), beg.includes(n)));
+  autoLineup();
+}
+// Fill every spot with a player who fits it, C players first, the MID spot before the others.
+function autoLineup() {
+  mutate(() => {
+    const t = gnow();
+    S.slots.forEach(id => { if (id) leave(id, t); });
+    S.slots = S.slots.map(() => null);
+    const order = S.slots.map((_, i) => i).sort((a, b) => (slotLab(b) === 'GK') - (slotLab(a) === 'GK') || (slotLab(b) === 'MID') - (slotLab(a) === 'MID'));
+    const pool = S.players.filter(p => p.active).sort((a, b) => !!b.core - !!a.core || !!a.beg - !!b.beg);
+    order.forEach(i => {
+      const lab = slotLab(i);
+      // In goal: a keeper-only player first, so field players (like a C who can also keep) stay outfield.
+      const outfield = x => posOf(x).filter(y => y !== 'GK').length;
+      const list = lab === 'GK' ? [...pool].sort((a, b) => outfield(a) - outfield(b) || !!a.core - !!b.core) : pool;
+      const p = list.find(x => !S.slots.includes(x.id) && fits(x, lab) && (lab === 'GK' || posOf(x).some(y => y !== 'GK') || !posOf(x).length));
+      if (p) { S.slots[i] = p.id; enter(p.id, t); }
+    });
+  });
+}
+
+async function readPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const size = 200, c = document.createElement('canvas'); c.width = c.height = size;
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+    return c.toDataURL('image/jpeg', 0.8);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ---------- player dialog ---------- */
+let editId = null, editPhoto = '';
+function openPlayer(id) {
+  const p = P(id); editId = id; editPhoto = p.photo || '';
+  $('#pdTitle').textContent = 'Edit player';
+  $('#pdName').value = p.name; $('#pdNum').value = p.num || ''; $('#pdActive').checked = p.active;
+  drawPdAv(); $('#playerDlg').showModal();
+}
+function drawPdAv() { $('#pdAv').innerHTML = avatar({ name: $('#pdName').value || '?', photo: editPhoto }); $('#pdRmPhoto').hidden = !editPhoto; }
+$('#pdName').addEventListener('input', drawPdAv);
+$('#pdFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { editPhoto = await readPhoto(f); drawPdAv(); } catch (err) { toast('Could not read that image'); }
+  e.target.value = '';
+});
+$('#pdRmPhoto').onclick = () => { editPhoto = ''; drawPdAv(); };
+$('#pdCancel').onclick = () => $('#playerDlg').close();
+$('#playerForm').addEventListener('submit', () => {
+  const name = $('#pdName').value.trim(); if (!name) return;
+  const active = $('#pdActive').checked, p = P(editId);
+  const wasActive = p.active;
+  mutate(() => { p.name = name; p.num = $('#pdNum').value.trim(); p.photo = editPhoto; });
+  if (wasActive !== active) setPresent(editId, active);
+});
+$('#pdDelete').onclick = async () => {
+  const p = P(editId);
+  $('#playerDlg').close();
+  if (!(await ask({ title: `Delete ${p.name}?`, msg: 'Their minutes for this game are removed too.', ok: 'Delete', danger: true }))) return;
+  mutate(() => {
+    const i = S.slots.indexOf(editId); if (i >= 0) S.slots[i] = null;
+    S.players = S.players.filter(x => x.id !== editId); delete S.stats[editId];
+  });
+  $('#playerDlg').close();
+};
+
+/* ---------- settings dialog ---------- */
+$('#settingsBtn').onclick = () => {
+  $('#sTeam').value = S.settings.team; $('#sHalf').value = S.settings.halfMin; $('#sMin').value = S.settings.minMin ?? ''; minHelp(); $('#sShiftC').value = S.settings.shiftC; $('#sShiftO').value = S.settings.shiftOther; $('#sShiftB').value = S.settings.shiftB || 2; $('#sGk').checked = S.settings.gkSuggest; $('#sSound').checked = S.settings.sound !== false; $('#sSpeed').value = String(spd());
+  $('#setDlg').showModal();
+};
+$('#sCancel').onclick = () => $('#setDlg').close();
+const rosterJSON = () => JSON.stringify({ team: S.settings.team, players: S.players.map(p => ({ name: p.name, num: p.num, pos: posOf(p), core: !!p.core, beg: !!p.beg, here: p.active })) });
+$('#sCopy').onclick = async () => {
+  const txt = rosterJSON();
+  try { await navigator.clipboard.writeText(txt); toast('Roster copied (no photos)'); }
+  catch (e) { $('#setDlg').close(); await ask({ title: 'Copy roster', msg: 'Select all of this text and copy it.', ok: 'Done', input: '', value: txt }); }
+};
+$('#sPaste').onclick = async () => {
+  $('#setDlg').close();
+  const txt = await ask({ title: 'Paste roster', msg: 'Paste a roster copied from this app. Players with the same name are updated, new names are added.', ok: 'Import', input: 'Paste here',
+    validate: v => { try { const d = JSON.parse(v); return Array.isArray(d.players) ? '' : 'That doesn’t look like a roster.'; } catch (e) { return 'That doesn’t look like a roster.'; } } });
+  if (!txt) return;
+  const d = JSON.parse(txt);
+  mutate(() => {
+    d.players.forEach(x => {
+      let p = S.players.find(y => y.name.toLowerCase() === String(x.name).toLowerCase());
+      if (!p) { p = { id: uid(), name: String(x.name), num: '', photo: '', active: true }; S.players.push(p); st(p.id); }
+      p.num = String(x.num || ''); p.pos = POS.filter(y => (x.pos || []).includes(y)); p.core = !!x.core; p.beg = !!x.beg && !x.core;
+      if (x.here === false) p.active = false;
+    });
+  });
+  toast(`Imported ${d.players.length} players`);
+};
+$('#sSpeed').onchange = e => setSpeed(+e.target.value);
+function minHelp() {
+  const half = Math.max(1, +$('#sHalf').value || 20), n = outfieldCount();
+  $('#sMinHelp').textContent = `With ${n} outfield players here and ${half}-minute halves, an even split of the ${sideSize() - 1} outfield spots is about ${Math.floor(evenSplit(half, n))} min each. The keeper isn't counted. Leave blank for auto (${autoMinMin(half, n)} min).`;
+}
+$('#sHalf').addEventListener('input', minHelp);
+$('#setForm').addEventListener('submit', () => {
+  mutate(() => {
+    S.settings.team = $('#sTeam').value.trim() || 'My Team';
+    S.settings.halfMin = Math.max(1, +$('#sHalf').value || 20);
+    const mv = $('#sMin').value.trim();
+    S.settings.minMin = mv === '' ? null : Math.max(0, +mv || 0);
+    S.settings.shiftC = Math.max(0.5, +$('#sShiftC').value || 5);
+    S.settings.shiftOther = Math.max(0.5, +$('#sShiftO').value || 3);
+    S.settings.shiftB = Math.max(0.5, +$('#sShiftB').value || 2);
+    S.settings.gkSuggest = $('#sGk').checked;
+    S.settings.sound = $('#sSound').checked;
+  }, false);
+});
+$$('[data-adj]').forEach(b => b.onclick = () => {
+  const d = +b.dataset.adj;
+  mutate(() => { const t = gnow(); S.game.accum += Math.max(0, t + d) - t; }, false);
+  toast(`Clock adjusted ${d > 0 ? '+' : '−'}${Math.abs(d) >= 60000 ? '1 min' : '10 s'}`);
+});
+$('#sReset').onclick = async () => {
+  $('#setDlg').close();
+  if (await ask({ title: 'Start a new game?', msg: 'Clock and minutes reset to zero. Roster and lineup stay.', ok: 'New game' })) { newGame(); toast('New game ready'); }
+};
+$('#sWipe').onclick = async () => {
+  $('#setDlg').close();
+  if (await ask({ title: 'Erase everything?', msg: 'Photos, minutes and settings are deleted and the roster goes back to the team list. This cannot be undone.', ok: 'Erase', danger: true })) { S = fresh(); undoStack = []; sel = null; save(); render(); }
+};
+
+/* ---------- wiring ---------- */
+$('#playBtn').onclick = togglePlay;
+$('#halfBtn').onclick = endHalf;
+$('#undoBtn').onclick = () => {
+  if (!undoStack.length) return;
+  const keepGame = S.game;               // undo never rewinds the running clock
+  S = JSON.parse(undoStack.pop());
+  if (S.game.half === keepGame.half) S.game = keepGame;
+  sel = null; save(); render(); toast('Undone');
+};
+$$('nav.tabs button[data-tab]').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$('#formSel').onchange = async e => {
+  let f = e.target.value;
+  if (f === 'custom') {
+    f = await ask({ title: 'Custom formation', msg: 'Back line first, up to 3 lines. 5 outfield players for 6-a-side, 4 for 5-a-side.', ok: 'Use it', input: 'e.g. 1-2-2',
+      validate: v => validForm(v) ? '' : 'Use 5 (6-a-side) or 4 (5-a-side) outfield players in up to 3 lines, like 2-1-2 or 1-2-1.' });
+    if (!f) return render();
+  }
+  const before = sideSize();
+  mutate(() => setFormation(f));
+  if (sideSize() !== before) toast(`${sideSize()}-a-side`);
+};
+// Switching between 6- and 5-a-side adds or removes a field spot. When a spot goes,
+// an empty spot is dropped first, otherwise the most tired field player goes to the bench.
+function setFormation(f) {
+  const t = gnow(), want = outfieldOf(f) + 1;
+  S.settings.formation = f;
+  while (S.slots.length < want) S.slots.push(null);
+  while (S.slots.length > want) {
+    const field = S.slots.map((id, i) => ({ id, i })).filter(o => o.i > 0);
+    const drop = field.find(o => !o.id) || field.sort((a, b) => dueMs(a.id, t) - dueMs(b.id, t))[0];
+    if (drop.id) leave(drop.id, t);
+    S.slots.splice(drop.i, 1);
+  }
+}
+$('#benchSort').onchange = e => mutate(() => { S.settings.benchSort = e.target.value; }, false);
+$('#addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, name = f.name.value.trim(); if (!name) return;
+  addPlayer(name, f.num.value); f.reset(); f.num.focus();
+});
+document.addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.present; if (id) setPresent(id, e.target.checked); });
+document.addEventListener('click', e => {
+  unlockAudio();
+  const t = e.target;
+  if (t.closest('#sTestDing')) return ding(true);
+  if (t.closest('#simBadge')) return setSpeed(1);
+  if (t.closest('#autoLineBtn')) { autoLineup(); return toast('Lineup set by position'); }
+  if (t.closest('#nextChip')) { $('#suggest').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (t.closest('.doAll')) { sel = null; return applyDueSubs(); }
+  if (t.closest('.doSwap')) {
+    const b = t.closest('.doSwap'), a = +b.dataset.a, c = +b.dataset.b, A = P(S.slots[a]), B = P(S.slots[c]);
+    sel = null; mutate(() => { [S.slots[a], S.slots[c]] = [S.slots[c], S.slots[a]]; });
+    return toast(`${A.name} to ${slotLab(c)} · ${B.name} to ${slotLab(a)}`);
+  }
+  if (t.closest('.doSug')) { const b = t.closest('.doSug'); sel = null; return b.dataset.from ? moveSub(+b.dataset.slotS, +b.dataset.from, b.dataset.in) : subIn(+b.dataset.slotS, b.dataset.in); }
+  if (t.closest('#hCancel')) { sel = null; return render(); }
+  if (t.closest('#hSug')) { const b = t.closest('#hSug'); sel = null; return b.dataset.from ? moveSub(+b.dataset.slotS, +b.dataset.from, b.dataset.in) : subIn(+b.dataset.slotS, b.dataset.in); }
+  if (t.closest('#hBench')) { const i = sel.slot; sel = null; return toBench(i); }
+  if (t.closest('#demoBtn')) return loadDemo();
+  const cc = t.closest('[data-core]');
+  if (cc) { const pl = P(cc.dataset.core); return mutate(() => { pl.core = !pl.core; if (pl.core) pl.beg = false; }); }
+  const bc2 = t.closest('[data-beg]');
+  if (bc2) { const pl = P(bc2.dataset.beg); return mutate(() => { pl.beg = !pl.beg; if (pl.beg) pl.core = false; }); }
+  const pc = t.closest('[data-pos]');
+  if (pc) { const pl = P(pc.dataset.pid), x = pc.dataset.pos; return mutate(() => { const ps = posOf(pl); pl.pos = ps.includes(x) ? ps.filter(y => y !== x) : POS.filter(y => y === x || ps.includes(y)); }); }
+  const go = t.closest('[data-goto]'); if (go) return switchTab(go.dataset.goto);
+  const ed = t.closest('[data-edit]'); if (ed) return openPlayer(ed.dataset.edit);
+  const tok = t.closest('[data-slot]'); if (tok) return tapSlot(+tok.dataset.slot);
+  const bc = t.closest('[data-bench]'); if (bc) return tapBench(bc.dataset.bench);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel) { sel = null; render(); } });
+
+setInterval(tick, 250);
+render();
+wake();
+})();
+</script>
+</body>
+</html>
